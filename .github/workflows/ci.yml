@@ -2,8 +2,8 @@ name: CI
 
 on:
   schedule:
-    # weekly
-    - cron: "0 0 * * 0"
+    # daily, so that a new pi release reaches the cache quickly
+    - cron: "0 0 * * *"
   push:
   pull_request:
   workflow_dispatch:
@@ -27,6 +27,11 @@ jobs:
 
       - name: Flake update
         run: nix flake update --print-build-logs
+
+      # Cachix pushes every built path, including the model catalog from pi.dev,
+      # so machines using this cache do not have to download it themselves
+      - name: Build pi
+        run: nix build .#packages.x86_64-linux.default --no-link --print-build-logs
 
       - name: Flake format check
         run: nix run nixpkgs#nixfmt-tree
